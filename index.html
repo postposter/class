@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>원기둥을 찾아라</title>
+<meta name="claude:search" content="초등 6학년 수학 원기둥 수업용 교실 화면입니다. 교탁 위에 놓인 생활 물건 그림을 눌러 원기둥 가족인지 아닌지 나누고 정답과 이유를 확인합니다. 직사각형을 한 변을 축으로 돌려 원기둥이 만들어지는 모습을 보는 애니메이션과 직접 답을 고르고 채점하는 O/X 판정 퀴즈와 밑면·옆면·높이를 찾고 구하는 구성 요소 문제도 있습니다. 칠판색 머리띠와 나무 교탁 바탕의 TV 수업 자료 형태입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 교실 TV에 띄우는 밝고 또렷한 수업 자료, 멀리서도 읽히게
+   IDEA: 칠판 앞 교탁 — 물건을 올려놓고 하나씩 집어 보는 탁자
+   PICTURE: 나무 교탁 위에 그린 12가지 생활 물건, 돌아가는 직사각형
+   COLOUR and TYPE: 칠판 초록 #1f3b34, 교탁 나무 #c99a62, 분필 노랑 #ffd34a / Jua 제목, Noto Sans KR 본문
+   LAYOUT: 칠판 머리띠(제목+탭) → 교탁 위 카드 격자 → 조작 버튼 줄 */
+:root{color-scheme:light dark;--board:light-dark(#1f3b34,#16291f);--chalk:#f4f1e8;--wood:light-dark(#d9ad75,#5a3f26);--wood2:light-dark(#c38c4e,#4a321d);--card:light-dark(#fffaf0,#2a241c);--ink:light-dark(#1d1a16,#f2ece0);--mute:light-dark(#6b5e4c,#bfb29c);--acc:#ffd34a;--yes:#1f8a5b;--no:#c0392b;--q:#d98a00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--wood);color:var(--ink);font:17px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.jua{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:0;padding:8px 18px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.band{padding:clamp(18px,3vw,40px) max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--board);color:var(--chalk);border-bottom:10px solid #6b4a2b}
+header .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between}
+header h1{margin:0;font-size:clamp(32px,5vw,52px);line-height:1.05;color:var(--chalk)}
+header p{margin:6px 0 0;color:#cfe0d6;font-size:17px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button{background:#2f5248;color:var(--chalk);font-family:Jua,sans-serif;font-size:20px}
+.tabs button[aria-selected=true]{background:var(--acc);color:#2b2100}
+</style>
+<header class="band">
+  <div class="in">
+    <div>
+      <h1>원기둥을 찾아라</h1>
+      <p>6학년 수학 · 원기둥의 정의와 성질, 구성 요소</p>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-t="sort" aria-selected="true">① 같은 편 찾기</button>
+      <button role="tab" data-t="spin" aria-selected="false">② 돌려서 만들기</button>
+      <button role="tab" data-t="quiz" aria-selected="false">③ 판정 퀴즈</button>
+      <button role="tab" data-t="part" aria-selected="false">④ 구성 요소</button>
+    </div>
+  </div>
+</header>
+
+<style>
+main{max-width:1240px;margin:auto}
+.view[hidden]{display:none}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.bar .info{flex:1 1 260px;font-size:18px;color:light-dark(#3d2a14,#f0e2c8)}
+.b1{background:var(--board);color:var(--chalk)}
+.b2{background:var(--card);color:var(--ink);box-shadow:0 2px 0 #0002}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:16px}
+.obj{background:var(--card);border-radius:18px;padding:10px 10px 14px;text-align:center;box-shadow:0 6px 0 var(--wood2),0 10px 18px #0003;border:4px solid transparent;position:relative;transition:transform .15s,border-color .15s;display:flex;flex-direction:column;align-items:center;color:var(--ink)}
+.obj:hover{transform:translateY(-3px)}
+.obj svg{width:100%;max-width:170px;aspect-ratio:1}
+.obj .nm{font-family:Jua,sans-serif;font-size:22px;line-height:1.2}
+.obj.s1{border-color:var(--yes)}.obj.s2{border-color:#8a8a8a}
+.tag{position:absolute;top:8px;left:8px;font-size:14px;font-weight:700;padding:2px 10px;border-radius:99px;color:#fff;display:none}
+.s1 .tag{display:block;background:var(--yes)}.s2 .tag{display:block;background:#7a7a7a}
+.ans{display:none;margin-top:6px;font-size:15px;line-height:1.4;color:var(--mute)}
+.ans b{display:block;font-family:Jua,sans-serif;font-weight:400;font-size:20px}
+.show .ans{display:block}
+.mk{position:absolute;top:6px;right:10px;font-family:Jua,sans-serif;font-size:34px;line-height:1;display:none}
+.show .mk{display:block}
+.ok{color:var(--yes)}.bad{color:var(--no)}.hm{color:var(--q)}
+.legend{font-size:15px;margin-top:14px;color:light-dark(#4a3620,#e6d6b8)}
+</style>
+<main>
+<section class="view band" id="v-sort">
+  <div class="bar">
+    <div class="info">물건을 누를 때마다 <b>원기둥 가족 → 아니야 → 다시 교탁</b>으로 바뀌어요.</div>
+    <span id="cnt" class="jua" style="font-size:20px"></span>
+    <button class="b1" id="reveal">정답 보기</button>
+    <button class="b2" id="shuffle">섞기</button>
+    <button class="b2" id="reset">처음부터</button>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="legend">휴지심(△)은 일부러 넣은 토론용 물건이에요. 위아래가 뚫려 있어 밑면이 없으니, 모둠에서 만든 정의로 판정해 보게 하세요.</p>
+</section>
+
+<style>
+.spin{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{background:var(--card);border-radius:20px;box-shadow:0 6px 0 var(--wood2),0 10px 18px #0003}
+.stage svg{display:block;width:100%;height:auto}
+.panel{background:var(--card);border-radius:20px;padding:20px;box-shadow:0 6px 0 var(--wood2)}
+.panel h2{margin:0 0 10px;font-size:28px;line-height:1.1}
+.panel label{display:block;margin:14px 0 4px;font-weight:700}
+.panel input[type=range]{width:100%;height:32px;accent-color:#2f5248}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.qs{margin:18px 0 0;padding-left:1.2em;color:var(--mute)}
+.qs li{margin:6px 0}
+@media(max-width:760px){.spin{grid-template-columns:1fr}}
+</style>
+<section class="view band" id="v-spin" hidden>
+  <div class="spin">
+    <div class="stage"><svg id="sv" viewBox="0 0 400 380" aria-label="직사각형이 축을 중심으로 돌아 원기둥이 되는 모습"></svg></div>
+    <div class="panel">
+      <h2>직사각형을 한 바퀴 돌리면?</h2>
+      <p style="margin:0">빨대(축)에 붙인 직사각형을 돌려 봐요.</p>
+      <label for="rw">가로 길이 <span id="rwv"></span></label>
+      <input type="range" id="rw" min="30" max="120" value="80">
+      <label for="rh">세로 길이 <span id="rhv"></span></label>
+      <input type="range" id="rh" min="70" max="230" value="170">
+      <div class="btns">
+        <button class="b1" id="go">천천히 돌리기</button>
+        <button class="b1" id="fast">빠르게 돌리기</button>
+        <button class="b2" id="stop">멈추기</button>
+        <button class="b2" id="back">처음으로</button>
+        <button class="b2" id="lbl">이름 보기</button>
+      </div>
+      <ol class="qs">
+        <li>어떤 입체도형이 보이나요?</li>
+        <li>직사각형의 세로는 원기둥의 어디가 될까요?</li>
+        <li>직사각형의 가로는 원기둥의 어디가 될까요?</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+.quiz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+.qfig{background:var(--card);border-radius:24px;box-shadow:0 6px 0 var(--wood2),0 10px 18px #0003;padding:10px;display:grid;place-items:center}
+.qfig svg{width:min(100%,440px);aspect-ratio:1}
+.qside{background:var(--board);color:var(--chalk);border-radius:24px;padding:clamp(18px,3vw,32px)}
+.qfig{color:var(--ink)}
+.qside .no{color:#cfe0d6;font-size:18px}
+.qside h2{margin:6px 0 16px;font-size:clamp(28px,4vw,44px);line-height:1.1;color:var(--chalk)}
+.qa{min-height:120px;font-size:20px}
+.qa .big{display:block;font-family:Jua,sans-serif;font-size:clamp(32px,4.5vw,52px);line-height:1.1}
+.qside button{font-size:18px}
+.qside .b2{background:#2f5248;color:var(--chalk)}
+.qside .b1{background:var(--acc);color:#2b2100}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.dot{width:42px;height:42px;min-height:42px;padding:0;border-radius:50%;background:#2f5248;color:var(--chalk);font-size:16px;font-weight:700}
+.dot.ok{background:#1f8a5b}.dot.bad{background:#c0392b}.dot.cur{outline:3px solid var(--acc);outline-offset:2px}
+.opts{display:flex;flex-wrap:wrap;gap:10px}
+.opt{flex:1 1 40%;min-height:60px;background:#2f5248;color:var(--chalk);font-family:Jua,sans-serif;font-size:24px}
+.opt.sel{background:var(--acc);color:#2b2100}.opt.right{background:#1f8a5b;color:#fff;opacity:1}.opt.wrong{background:#c0392b;color:#fff;opacity:1}.opt:disabled{opacity:.55;cursor:default}
+.nf{display:flex;align-items:center;gap:10px;font-family:Jua,sans-serif;font-size:24px;margin:4px 14px 4px 0}
+.nf input{width:4.2em;min-height:56px;font:24px Jua,sans-serif;text-align:center;border-radius:12px;border:0;background:#fffaf0;color:#1d1a16}
+.nf input:disabled{background:#cfd8d4}
+.fb{margin-top:14px;font-size:19px;min-height:40px}
+.sum{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:var(--acc);color:#2b2100;font-family:Jua,sans-serif;font-size:22px}
+@media(max-width:760px){.quiz{grid-template-columns:1fr}}
+</style>
+<section class="view band" id="v-quiz" hidden data-hint="손으로 O / X를 들어 보세요.">
+  <div class="quiz">
+    <div class="qfig"></div>
+    <div class="qside">
+      <div class="no"></div>
+      <h2 class="qq"></h2>
+      <div class="qa"></div>
+      <div class="btns">
+        <button class="b2 qprev">◀ 이전</button>
+        <button class="b1 qshow">정답 보기</button>
+        <button class="b2 qnext">다음 ▶</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="view band" id="v-part" hidden data-hint="모둠에서 답을 정하고 이유도 말해 보세요.">
+  <div class="quiz">
+    <div class="qfig"></div>
+    <div class="qside">
+      <div class="no"></div>
+      <h2 class="qq"></h2>
+      <div class="qa"></div>
+      <div class="btns">
+        <button class="b2 qprev">◀ 이전</button>
+        <button class="b1 qshow">정답 보기</button>
+        <button class="b2 qnext">다음 ▶</button>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+let gid=0;
+const G=(c1,c2,v)=>{const id='g'+(gid++);return{id,d:`<linearGradient id="${id}" x1="0" y1="0" x2="${v?0:1}" y2="${v?1:0}"><stop offset="0" stop-color="${c2}"/><stop offset=".38" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>`}};
+const sh=(cx,y,rx)=>`<ellipse cx="${cx}" cy="${y}" rx="${rx}" ry="${rx*.2}" fill="#0000002a"/>`;
+const band=(cx,ya,yb,rx,ry,f)=>`<path d="M${cx-rx} ${ya}L${cx-rx} ${yb}A${rx} ${ry} 0 0 0 ${cx+rx} ${yb}L${cx+rx} ${ya}A${rx} ${ry} 0 0 1 ${cx-rx} ${ya}Z" fill="${f}"/>`;
+function cyl(cx,y1,y2,rx,ry,c1,c2,top,ex=''){const g=G(c1,c2);return{d:g.d,s:`<path d="M${cx-rx} ${y1}L${cx-rx} ${y2}A${rx} ${ry} 0 0 0 ${cx+rx} ${y2}L${cx+rx} ${y1}Z" fill="url(#${g.id})" stroke="#00000040"/>${ex}<ellipse cx="${cx}" cy="${y1}" rx="${rx}" ry="${ry}" fill="${top}" stroke="#00000040"/>`}}
+function prism(cx,y1,y2,r,n,hue){const P=(a,y)=>[cx+r*Math.cos(a),y+r*.32*Math.sin(a)];let s='',o=n%2?-Math.PI/2:0;
+  for(let k=0;k<n;k++){const a=o+k*2*Math.PI/n,b=o+(k+1)*2*Math.PI/n,m=(a+b)/2;if(Math.sin(m)<=0)continue;const L=38+22*(Math.cos(m)+1)/2;const p=[P(a,y1),P(b,y1),P(b,y2),P(a,y2)];s+=`<polygon points="${p.map(q=>q.join(',')).join(' ')}" fill="hsl(${hue} 70% ${L}%)" stroke="#00000040"/>`}
+  const t=[];for(let k=0;k<n;k++)t.push(P(o+k*2*Math.PI/n,y1).join(','));return s+`<polygon points="${t.join(' ')}" fill="hsl(${hue} 60% 78%)" stroke="#00000040"/>`}
+const D={
+ can:()=>[sh(80,132,38),cyl(80,30,130,34,10,'#e0453a','#9b2016','#d5d9de',band(80,68,90,34,10,'#ffffff70')),`<ellipse cx="80" cy="30" rx="24" ry="6.5" fill="none" stroke="#9aa1a8" stroke-width="2"/><ellipse cx="88" cy="28" rx="6" ry="2.4" fill="#8b9299"/>`],
+ tube:()=>[sh(80,130,32),cyl(80,40,128,28,9,'#cfa877','#8a6a42','#4a321b'),`<ellipse cx="80" cy="40" rx="28" ry="9" fill="none" stroke="#e0c08f" stroke-width="3"/>`],
+ glue:()=>[sh(80,134,24),cyl(80,58,132,19,6,'#f6f4ec','#b6b3a8','#eee',band(80,78,112,19,6,'#7b4fd0')),cyl(80,28,62,20.5,6.4,'#f2b705','#b48600','#ffd75a')],
+ snack:()=>[sh(80,138,30),cyl(80,14,136,27,8,'#2f8f5b','#19563a','#c9ccd0',band(80,58,96,27,8,'#f4d35e')),`<ellipse cx="80" cy="14" rx="20" ry="5.5" fill="none" stroke="#9ea3a8" stroke-width="2"/>`],
+ pencil:()=>[sh(80,130,30),prism(80,30,126,26,6,48)],
+ ball:()=>{const id='g'+(gid++);return[sh(80,130,34),{d:`<radialGradient id="${id}" cx=".35" cy=".32" r=".75"><stop offset="0" stop-color="#e8f2ff"/><stop offset=".3" stop-color="#4a90e2"/><stop offset="1" stop-color="#1b4a8a"/></radialGradient>`,s:`<circle cx="80" cy="82" r="44" fill="url(#${id})"/><path d="M38 70Q80 100 122 70" fill="none" stroke="#fff" stroke-width="5" opacity=".75"/>`}]},
+ hat:()=>{const g=G('#e64e9a','#9c1f5f');return[sh(80,130,38),{d:g.d,s:`<path d="M80 20L44 126A36 10 0 0 0 116 126Z" fill="url(#${g.id})" stroke="#00000040"/><circle cx="72" cy="70" r="5" fill="#ffd34a"/><circle cx="90" cy="96" r="5" fill="#ffd34a"/><circle cx="66" cy="112" r="5" fill="#ffd34a"/><circle cx="96" cy="58" r="4" fill="#ffd34a"/><circle cx="80" cy="18" r="8" fill="#ffd34a"/>`}]},
+ cup:()=>{const g=G('#ffffff','#c9c3b6');return[sh(80,132,28),{d:g.d,s:`<path d="M46 32L58 130A22 7 0 0 0 102 130L114 32Z" fill="url(#${g.id})" stroke="#00000040"/><path d="M50 62L55 100A25 8 0 0 0 105 100L110 62A30 9 0 0 1 50 62Z" fill="#4aa3df"/><ellipse cx="80" cy="32" rx="34" ry="10" fill="#e6dfd0" stroke="#00000040"/><ellipse cx="80" cy="33" rx="30" ry="8" fill="#d6cdbb"/>`}]},
+ slant:()=>{const g=G('#f39c38','#b5620f');return[sh(80,132,38),{d:g.d,s:`<path d="M46 30L46 130A34 10 0 0 0 114 130L114 62Z" fill="url(#${g.id})" stroke="#00000040"/><ellipse cx="80" cy="46" rx="37.6" ry="10" transform="rotate(25.2 80 46)" fill="#ffd08f" stroke="#00000040"/>`}]},
+ coin:()=>[sh(80,92,48),cyl(80,74,86,44,14,'#d4a017','#8c6708','#f1c93b'),`<ellipse cx="80" cy="74" rx="34" ry="10.5" fill="none" stroke="#c39410" stroke-width="2.5"/>`],
+ eraser:()=>[sh(84,122,48),`<rect x="38" y="72" width="72" height="48" fill="#fbfbf7" stroke="#00000040"/><polygon points="38,72 110,72 128,56 56,56" fill="#ffffff" stroke="#00000040"/><polygon points="110,72 128,56 128,104 110,120" fill="#d9d9d2" stroke="#00000040"/><rect x="68" y="72" width="42" height="48" fill="#2d6cdf"/><polygon points="68,72 110,72 128,56 86,56" fill="#5a8ef0"/><polygon points="110,72 128,56 128,104 110,120" fill="#1f4fae"/>`],
+ log:()=>{const g=G('#b07a45','#6e4520',1);return[sh(76,118,58),{d:g.d,s:`<path d="M28 62L122 62A12 26 0 0 1 122 114L28 114A12 26 0 0 1 28 62Z" fill="url(#${g.id})" stroke="#00000040"/><ellipse cx="122" cy="88" rx="12" ry="26" fill="#e7c18d" stroke="#00000040"/><ellipse cx="122" cy="88" rx="7.5" ry="16" fill="none" stroke="#b98a52" stroke-width="2"/><ellipse cx="122" cy="88" rx="3" ry="7" fill="none" stroke="#b98a52" stroke-width="2"/>`}]},
+ straw:()=>[sh(80,140,16),cyl(80,12,138,13,4,'#ff8fab','#bf4d73','#ffd0dc')],
+ penta:()=>[sh(80,132,36),prism(80,40,126,34,5,200)],
+ roll:()=>[sh(80,130,38),cyl(80,40,126,34,10,'#ffffff','#c9c4b8','#f6f3ea'),`<ellipse cx="80" cy="40" rx="25" ry="7.4" fill="none" stroke="#e2ddd0" stroke-width="1.5"/><ellipse cx="80" cy="40" rx="17" ry="5" fill="none" stroke="#e2ddd0" stroke-width="1.5"/><ellipse cx="80" cy="40" rx="10" ry="3.2" fill="#a77c4c"/><ellipse cx="80" cy="40.6" rx="8" ry="2.4" fill="#5a3e22"/>`],
+ oval:()=>[sh(62,132,38),cyl(62,48,128,36,7,'#8e6fd8','#4f3596','#d8ccf5',band(62,72,100,36,7,'#ffffff55')),`<g transform="translate(130 28)"><circle r="20" fill="#fff" stroke="#00000030"/><ellipse rx="15" ry="8" fill="#8e6fd8"/><text y="32" text-anchor="middle" font-family="Jua" font-size="10" fill="currentColor">위에서 본 모양</text></g>`],
+ barrel:()=>{const g=G('#b9844c','#6e4520');return[sh(80,132,32),{d:g.d,s:`<path d="M54 30Q30 80 54 130A26 7.5 0 0 0 106 130Q130 80 106 30Z" fill="url(#${g.id})" stroke="#00000040"/><path d="M45 56A38 9 0 0 0 115 56M41 104A38 9 0 0 0 119 104" fill="none" stroke="#3b3b3b" stroke-width="4"/><ellipse cx="80" cy="30" rx="26" ry="7.5" fill="#dcb07a" stroke="#00000040"/>`}]},
+ cake:()=>[sh(80,106,56),cyl(80,64,100,52,15,'#f7c6d9','#c97a99','#fde3ee'),`<path d="M74 79L74 115L86 115L86 79Z" fill="#e0457b"/><path d="M77 49L77 79L83 79L83 49Z" fill="#e0457b"/><path d="M80 64l-16-9l2 14zm0 0l16-9l-2 14z" fill="#c2306a"/>`],
+ halflog:()=>{const g=G('#b07a45','#6e4520',1);return[sh(76,114,58),{d:g.d,s:`<path d="M16 110A12 30 0 0 1 28 80L122 80L134 110Z" fill="url(#${g.id})" stroke="#00000040"/><path d="M110 110A12 30 0 0 1 134 110Z" fill="#e7c18d" stroke="#00000040"/><path d="M116 110A6 16 0 0 1 128 110" fill="none" stroke="#b98a52" stroke-width="2"/>`}]},
+ stack:()=>[sh(80,134,42),cyl(80,82,132,38,11,'#7aa7d9','#3d6ea6','#b8d3f0'),cyl(80,36,84,20,6,'#7aa7d9','#3d6ea6','#b8d3f0')],
+};
+const svg=(k,extra='')=>{const ps=D[k]();return`<svg viewBox="0 0 160 160" role="img"><defs>${ps.map(p=>p.d||'').join('')}</defs>${ps.map(p=>typeof p=='string'?p:p.s).join('')}${extra}</svg>`};
+
+/* ① 같은 편 찾기 */
+const objs=[
+ {k:'can',n:'음료 캔',a:'O',r:'위아래가 크기가 같은 원이고, 두 원이 서로 평행해요.'},
+ {k:'tube',n:'휴지심',a:'?',r:'원기둥 모양이지만 위아래가 뚫려 밑면이 없어요. 우리 정의로는?'},
+ {k:'glue',n:'딱풀',a:'O',r:'두 밑면이 합동인 원이고 서로 평행한 원기둥 모양이에요.'},
+ {k:'snack',n:'과자 통',a:'O',r:'길쭉해도 두 원이 합동이고 평행하면 원기둥이에요.'},
+ {k:'pencil',n:'육각 연필 토막',a:'X',r:'밑면이 육각형이에요. 육각기둥이에요.'},
+ {k:'ball',n:'공',a:'X',r:'평평한 면이 하나도 없어요. 구예요.'},
+ {k:'hat',n:'고깔모자',a:'X',r:'원이 하나뿐이고 뾰족한 꼭짓점이 있어요. 원뿔이에요.'},
+ {k:'cup',n:'종이컵',a:'X',r:'위의 원이 아래 원보다 커요. 두 원이 합동이 아니에요.'},
+ {k:'slant',n:'비스듬히 자른 통',a:'X',r:'윗면이 아랫면과 평행하지 않고, 윗면이 원도 아니에요.'},
+ {k:'coin',n:'동전',a:'O',r:'높이가 아주 낮은 원기둥이에요.'},
+ {k:'eraser',n:'지우개',a:'X',r:'밑면이 사각형이에요. 사각기둥(직육면체)이에요.'},
+ {k:'log',n:'눕혀 놓은 통나무',a:'O',r:'눕혀도 원기둥이에요. 밑면이 옆을 보고 있을 뿐이에요.'},
+ {k:'roll',n:'두루마리 화장지',a:'?',r:'겉모양은 원기둥이지만 가운데 구멍 때문에 밑면이 원이 아니라 고리 모양이에요.'},
+ {k:'oval',n:'납작한 통',a:'X',r:'위에서 보면 타원이에요. 밑면이 원이어야 원기둥이에요.'},
+ {k:'barrel',n:'나무 술통',a:'X',r:'두 밑면은 합동인 원이지만 옆면이 볼록해서 굵기가 일정하지 않아요.'},
+ {k:'cake',n:'둥근 케이크 상자',a:'O',r:'납작하고 넓어도 두 밑면이 합동이고 평행하면 원기둥이에요.'},
+ {k:'halflog',n:'반으로 쪼갠 통나무',a:'X',r:'밑면이 원이 아니라 반원이에요.'}];
+let order=objs.map((_,i)=>i),st={},shown=false;
+const grid=document.getElementById('grid'),cnt=document.getElementById('cnt');
+const mk={O:['○','ok','원기둥'],X:['✕','bad','원기둥 아님'],'?':['△','hm','생각해 보기']};
+function drawGrid(){grid.innerHTML=order.map(i=>{const o=objs[i],m=mk[o.a];return`<button class="obj s${st[o.k]||0}" data-k="${o.k}" aria-label="${o.n}"><span class="tag">${st[o.k]==1?'원기둥 가족':'아니야'}</span><span class="mk ${m[1]}">${m[0]}</span>${svg(o.k)}<span class="nm">${o.n}</span><span class="ans"><b class="${m[1]}">${m[2]}</b>${o.r}</span></button>`}).join('');
+  grid.classList.toggle('show',shown);[...grid.children].forEach(c=>c.classList.toggle('show',shown));
+  const y=Object.values(st).filter(v=>v==1).length,n=Object.values(st).filter(v=>v==2).length;cnt.textContent=`원기둥 가족 ${y} · 아니야 ${n}`}
+grid.addEventListener('click',e=>{const b=e.target.closest('.obj');if(!b)return;const k=b.dataset.k;st[k]=((st[k]||0)+1)%3;drawGrid();grid.querySelector(`[data-k="${k}"]`).focus()});
+const rv=document.getElementById('reveal');
+rv.onclick=()=>{shown=!shown;rv.textContent=shown?'정답 가리기':'정답 보기';drawGrid()};
+document.getElementById('shuffle').onclick=()=>{for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}drawGrid()};
+document.getElementById('reset').onclick=()=>{st={};shown=false;rv.textContent='정답 보기';order=objs.map((_,i)=>i);drawGrid()};
+drawGrid();
+
+/* ② 돌려서 만들기 */
+const sv=document.getElementById('sv'),rw=document.getElementById('rw'),rh=document.getElementById('rh');
+let th=0,sw=0,sp=0,raf=null,labels=false;const X0=200,K=.3;
+function drawSpin(){const r=+rw.value,h=+rh.value,yt=190-h/2,yb=190+h/2,f=Math.min(sw/(2*Math.PI),1);
+  document.getElementById('rwv').textContent=`(${Math.round(r/10)} 칸)`;document.getElementById('rhv').textContent=`(${Math.round(h/10)} 칸)`;
+  const pt=(a,y)=>[X0+r*Math.cos(a),y+K*r*Math.sin(a)];let s='';
+  if(f>0){s+=`<path d="M${X0-r} ${yt}L${X0-r} ${yb}A${r} ${K*r} 0 0 0 ${X0+r} ${yb}L${X0+r} ${yt}Z" fill="#2f8f5b" opacity="${(f*.45).toFixed(2)}"/><ellipse cx="${X0}" cy="${yt}" rx="${r}" ry="${K*r}" fill="#8fd1ad" opacity="${(f*.6).toFixed(2)}"/>`;
+    for(const y of[yt,yb]){const p=[];for(let a=0;a<=Math.min(sw,2*Math.PI)+.001;a+=.05)p.push(pt(a,y).join(','));s+=`<polyline points="${p.join(' ')}" fill="none" stroke="#1f6b45" stroke-width="3"/>`}}
+  s+=`<line x1="${X0}" y1="${yt-50}" x2="${X0}" y2="${yb+40}" stroke="#555" stroke-width="5" stroke-linecap="round" stroke-dasharray="${sp?'0':'10 7'}"/>`;
+  if(sp>.15)for(let i=4;i>0;i--){const a=th-i*.35,p=[[X0,yt],pt(a,yt),pt(a,yb),[X0,yb]];s+=`<polygon points="${p.map(q=>q.join(',')).join(' ')}" fill="#ffd34a" opacity="${(.12*(5-i)/4).toFixed(2)}"/>`}
+  const p=[[X0,yt],pt(th,yt),pt(th,yb),[X0,yb]];s+=`<polygon points="${p.map(q=>q.join(',')).join(' ')}" fill="#ffd34a" fill-opacity=".9" stroke="#a67c00" stroke-width="2.5"/>`;
+  if(labels){s+=`<line x1="40" y1="${yt}" x2="40" y2="${yb}" stroke="#c0392b" stroke-width="3"/><line x1="32" y1="${yt}" x2="48" y2="${yt}" stroke="#c0392b" stroke-width="3"/><line x1="32" y1="${yb}" x2="48" y2="${yb}" stroke="#c0392b" stroke-width="3"/><text x="24" y="${(yt+yb)/2}" transform="rotate(-90 24 ${(yt+yb)/2})" text-anchor="middle" font-family="Jua" font-size="20" fill="#c0392b">높이 = 세로</text>
+    <line x1="${X0}" y1="${yt}" x2="${X0+r}" y2="${yt}" stroke="#1d4f91" stroke-width="4"/><circle cx="${X0}" cy="${yt}" r="4" fill="#1d4f91"/><text x="${X0+r/2}" y="${yt-K*r-12}" text-anchor="middle" font-family="Jua" font-size="20" fill="#1d4f91">밑면의 반지름 = 가로</text>`}
+  sv.innerHTML=s}
+function loop(){th+=sp;sw=Math.max(sw,th);drawSpin();raf=sp?requestAnimationFrame(loop):null}
+const run=v=>{sp=v;if(!raf)raf=requestAnimationFrame(loop)};
+document.getElementById('go').onclick=()=>run(.025);
+document.getElementById('fast').onclick=()=>run(.28);
+document.getElementById('stop').onclick=()=>{sp=0};
+document.getElementById('back').onclick=()=>{sp=0;th=0;sw=0;drawSpin()};
+document.getElementById('lbl').onclick=e=>{labels=!labels;e.target.textContent=labels?'이름 가리기':'이름 보기';drawSpin()};
+rw.oninput=rh.oninput=drawSpin;drawSpin();
+
+/* ③ 판정 퀴즈 · ④ 구성 요소 */
+const OK=['○ 원기둥','#7fe0a8'],NO=['✕ 아니에요','#ff8a7a'];
+const hgt=`<line x1="28" y1="88" x2="122" y2="88" stroke="#c0392b" stroke-width="4"/><line x1="56" y1="62" x2="56" y2="114" stroke="#1d4f91" stroke-width="4"/><text x="92" y="80" text-anchor="middle" font-family="Jua" font-size="16" fill="#fff" paint-order="stroke" stroke="#c0392b" stroke-width="4">㉠</text><text x="56" y="56" text-anchor="middle" font-family="Jua" font-size="16" fill="#fff" paint-order="stroke" stroke="#1d4f91" stroke-width="4">㉡</text>`;
+const J=(x,y,t,c='currentColor',z=14,an='middle',tr='')=>`<text x="${x}" y="${y}" text-anchor="${an}" font-family="Jua" font-size="${z}" fill="${c}" ${tr} paint-order="stroke" stroke="var(--card)" stroke-width="4">${t}</text>`;
+const L=(x1,y1,x2,y2,c='#c0392b',w=3.5,d='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${d?`stroke-dasharray="${d}"`:''}/>`;
+function P(o={}){const cx=74,y1=38,y2=124,rx=36,ry=11,g=G('#c9dcf0','#7f9fc4');const Y='#ffd34a';
+  return`<svg viewBox="0 0 160 160" role="img"><defs>${g.d}</defs>${sh(cx,y2+4,rx+4)}
+  <path d="M${cx-rx} ${y1}L${cx-rx} ${y2}A${rx} ${ry} 0 0 0 ${cx+rx} ${y2}L${cx+rx} ${y1}Z" fill="${o.side?Y:`url(#${g.id})`}" stroke="#00000050"/>
+  <path d="M${cx-rx} ${y2}A${rx} ${ry} 0 0 1 ${cx+rx} ${y2}" fill="none" stroke="#00000060" stroke-dasharray="4 4"/>
+  ${o.bot?`<ellipse cx="${cx}" cy="${y2}" rx="${rx}" ry="${ry}" fill="${Y}" opacity=".85" stroke="#a67c00"/>`:''}
+  <ellipse cx="${cx}" cy="${y1}" rx="${rx}" ry="${ry}" fill="${o.top?Y:'#e3eef9'}" stroke="#00000050"/>${o.x||''}</svg>`}
+function R(axis){let s=`<rect x="56" y="26" width="50" height="100" fill="#ffd34a" stroke="#a67c00" stroke-width="2"/>`;
+  if(axis=='v')s+=L(56,8,56,146,'#555',3,'7 5')+J(56,158,'축','#555',13)+J(81,19,'5 cm')+J(114,80,'12 cm','currentColor',14,'start');
+  else s+=L(26,126,140,126,'#555',3,'7 5')+J(18,130,'축','#555',13)+J(81,145,'5 cm')+J(114,80,'12 cm','currentColor',14,'start');
+  return`<svg viewBox="0 0 160 160" role="img">${s}</svg>`}
+const views=`<svg viewBox="0 0 160 160" role="img"><circle cx="38" cy="66" r="26" fill="#e3eef9" stroke="#7f9fc4" stroke-width="2"/>${L(12,66,64,66,'#c0392b',2.5)}${J(38,58,'6 cm','currentColor',12)}${J(38,112,'위에서 본 모양','currentColor',11)}
+  <rect x="88" y="30" width="52" height="78" fill="#e3eef9" stroke="#7f9fc4" stroke-width="2"/>${J(114,24,'6 cm','currentColor',12)}${J(152,69,'9 cm','currentColor',12,'middle','transform="rotate(90 152 69)"')}${J(114,126,'앞에서 본 모양','currentColor',11)}</svg>`;
+const qs=[
+ {k:'straw',v:OK,r:'가늘고 길어도 두 밑면이 합동인 원이고 서로 평행해요.'},
+ {k:'oval',v:NO,r:'위에서 보면 타원이에요. 밑면이 원이어야 원기둥이에요.'},
+ {k:'cup',v:NO,r:'두 원의 크기가 달라요. 합동이 아니면 원기둥이 아니에요.'},
+ {k:'coin',v:OK,r:'높이가 아주 낮아도 원기둥이에요.'},
+ {k:'barrel',v:NO,r:'두 밑면은 합동인 원이지만 옆면이 볼록해요. 원기둥의 옆면은 곧게 이어진 굽은 면이에요.'},
+ {k:'penta',v:NO,r:'밑면이 오각형이에요. 오각기둥이에요.'},
+ {k:'cake',v:OK,r:'납작하고 넓어도 두 밑면이 합동인 원이고 평행해요.'},
+ {k:'halflog',v:NO,r:'밑면이 반원이에요. 원이 아니면 원기둥이 아니에요.'},
+ {k:'stack',v:NO,r:'크기가 다른 원기둥 두 개를 쌓은 모양이에요. 위아래 면이 합동이 아니에요.'},
+ {k:'log',v:['두 밑면 사이','var(--acc)'],q:'눕혀 놓은 원기둥에서 높이를 나타내는 선분은 ㉠, ㉡ 중 어느 것일까요?',r:'두 밑면 사이의 거리가 높이예요. 눕히면 높이도 옆으로 누워요. ㉡의 길이는 밑면의 지름과 같아요.',h:1}
+].map(o=>o.h?{q:o.q,opts:['㉠','㉡'],ans:0,c:'㉠',r:o.r,f:()=>svg(o.k,hgt)}:{q:'이 도형은 원기둥일까요?',opts:['○ 원기둥이에요','✕ 아니에요'],ans:o.v==OK?0:1,c:o.v==OK?'○ 원기둥':'✕ 원기둥이 아니에요',r:o.r,f:()=>svg(o.k)});
+const PA=[
+ {opts:['윗면','밑면','옆면','높이'],ans:1},
+ {opts:['밑면','옆면','윗면','높이'],ans:1},
+ {opts:['지름','반지름','높이','모서리'],ans:2},
+ {opts:['㉠','㉡','㉢'],ans:1},
+ {opts:['㉠','㉡'],ans:0},
+ {fields:['밑면','옆면'],units:['개','개'],ans:[2,1]},
+ {fields:['밑면의 지름'],units:['cm'],ans:[8]},
+ {fields:['높이','반지름'],units:['cm','cm'],ans:[12,5]},
+ {fields:['높이','반지름'],units:['cm','cm'],ans:[5,12]},
+ {fields:['높이','반지름'],units:['cm','cm'],ans:[9,3]}];
+const parts=[
+ {q:'노란색으로 칠한 면의 이름은 무엇일까요?',f:()=>P({top:1}),a:'밑면',r:'위에 있어도 밑면이에요. 서로 평행하고 합동인 두 원을 모두 밑면이라고 해요. 원기둥의 밑면은 2개예요.'},
+ {q:'노란색으로 칠한 면의 이름은 무엇일까요?',f:()=>P({side:1}),a:'옆면',r:'두 밑면과 만나는 굽은 면을 옆면이라고 해요.'},
+ {q:'빨간 선분의 길이를 무엇이라고 할까요?',f:()=>P({x:L(110,38,110,124)}),a:'높이',r:'두 밑면에 수직인 선분의 길이를 높이라고 해요.'},
+ {q:'㉠, ㉡, ㉢ 중 원기둥의 높이를 나타내는 것은?',f:()=>P({x:L(38,38,110,38)+L(110,38,110,124)+L(38,38,110,124)+J(74,32,'㉠')+J(124,84,'㉡')+J(64,96,'㉢')}),a:'㉡',r:'㉠은 밑면의 지름, ㉢은 비스듬한 선분이에요. 두 밑면에 수직인 선분만 높이예요.'},
+ {q:'눕혀 놓은 원기둥이에요. ㉠과 ㉡ 중 밑면은 어느 것일까요?',f:()=>svg('log',J(122,94,'㉠','#3d2a14',16)+J(72,94,'㉡','#fff',16).replace('stroke="var(--card)"','stroke="#6e4520"')),a:'㉠',r:'평평한 원 모양인 ㉠이 밑면이에요. 반대쪽에 보이지 않는 밑면이 하나 더 있어요. ㉡은 옆면이에요.'},
+ {q:'원기둥에서 밑면과 옆면은 각각 몇 개일까요?',f:()=>P(),a:'밑면 2개, 옆면 1개',r:'밑면은 평행한 두 원, 옆면은 하나로 이어진 굽은 면이에요. 꼭짓점과 모서리는 없어요.'},
+ {q:'밑면의 지름은 몇 cm일까요?',f:()=>P({x:L(74,38,110,38,'#1d4f91')+`<circle cx="74" cy="38" r="2.5" fill="#1d4f91"/>`+J(92,33,'4 cm','#1d4f91',13)+L(110,38,110,124)+J(116,86,'10 cm','#c0392b',13,'start')}),a:'8 cm',r:'지름은 반지름의 2배예요. 4 × 2 = 8 (cm). 10 cm는 높이예요.'},
+ {q:'직사각형의 세로를 축으로 한 바퀴 돌렸어요. 원기둥의 높이와 밑면의 반지름은?',f:()=>R('v'),a:'높이 12 cm<br>반지름 5 cm',r:'축에 붙은 세로가 높이, 축과 수직인 가로가 밑면의 반지름이 돼요.'},
+ {q:'같은 직사각형을 이번에는 가로를 축으로 돌렸어요. 높이와 밑면의 반지름은?',f:()=>R('h'),a:'높이 5 cm<br>반지름 12 cm',r:'축이 바뀌면 높이와 반지름도 바뀌어요. 이번엔 축에 붙은 가로가 높이가 돼요.'},
+ {q:'원기둥을 위와 앞에서 본 모양이에요. 높이와 밑면의 반지름은?',f:()=>views,a:'높이 9 cm<br>반지름 3 cm',r:'앞에서 본 직사각형의 세로가 높이, 가로 6 cm는 밑면의 지름이에요. 반지름은 6 ÷ 2 = 3 (cm).'}
+].map((o,k)=>({...o,...PA[k],c:o.a.replace('<br>',', ')}));
+function Quiz(sec,items){const N=items.length;let i=0;const blank=()=>({sel:null,vals:[],done:false,ok:false});let S=items.map(blank);
+  const $=x=>sec.querySelector(x);
+  $('.qside').innerHTML=`<div class="dots"></div><div class="no"></div><h2 class="qq"></h2><div class="opts"></div><div class="fb"></div><div class="btns"><button class="b2 qprev">◀ 이전</button><button class="b1 qchk">채점하기</button><button class="b2 qnext">다음 ▶</button><button class="b2 qall">처음부터 다시</button></div>`;
+  function draw(){const q=items[i],s=S[i],sc=S.filter(x=>x.ok).length,dn=S.filter(x=>x.done).length;
+    $('.dots').innerHTML=items.map((_,k)=>`<button class="dot ${S[k].done?(S[k].ok?'ok':'bad'):''} ${k==i?'cur':''}" data-i="${k}" aria-label="문제 ${k+1}">${k+1}</button>`).join('');
+    $('.no').textContent=`문제 ${i+1} / ${N} · 맞힌 문제 ${sc}개`;$('.qq').textContent=q.q;$('.qfig').innerHTML=q.f(s.done);
+    $('.opts').innerHTML=q.opts?q.opts.map((o,k)=>`<button class="opt ${s.sel===k?'sel':''} ${s.done&&k===q.ans?'right':''} ${s.done&&s.sel===k&&k!==q.ans?'wrong':''}" data-k="${k}" ${s.done?'disabled':''}>${o}</button>`).join('')
+      :q.fields.map((f,k)=>`<label class="nf">${f} <input type="text" inputmode="decimal" autocomplete="off" data-k="${k}" value="${(s.vals[k]??'').replace(/"/g,'')}" ${s.done?'disabled':''}> ${q.units[k]}</label>`).join('');
+    $('.fb').innerHTML=s.done?`<span class="big" style="color:${s.ok?'#7fe0a8':'#ff8a7a'}">${s.ok?'정답이에요!':'아쉬워요'}</span>${s.ok?'':`<p style="margin:6px 0 0">정답: <b>${q.c}</b></p>`}<p style="margin:6px 0 0">${q.r}</p>${dn==N?`<p class="sum">모두 풀었어요! ${N}문제 중 ${sc}문제를 맞혔어요.</p>`:''}`:'';
+    $('.qchk').textContent=s.done?'다시 풀기':'채점하기'}
+  const msg=m=>{$('.fb').innerHTML=`<p style="margin:0;color:var(--acc)">${m}</p>`};
+  function check(){const q=items[i],s=S[i];if(s.done){S[i]=blank();draw();return}
+    if(q.opts){if(s.sel==null)return msg('답을 하나 골라 주세요.');s.ok=s.sel===q.ans}
+    else{const v=q.fields.map((_,k)=>parseFloat(String(s.vals[k]??'').replace(/[^0-9.]/g,'')));if(v.some(isNaN))return msg('빈칸을 모두 채워 주세요.');s.ok=v.every((x,k)=>x===q.ans[k])}
+    s.done=true;draw()}
+  sec.addEventListener('click',e=>{const o=e.target.closest('.opt');if(o&&!o.disabled){S[i].sel=+o.dataset.k;draw();return}const d=e.target.closest('.dot');if(d){i=+d.dataset.i;draw()}});
+  sec.addEventListener('input',e=>{if(e.target.matches('input[data-k]'))S[i].vals[+e.target.dataset.k]=e.target.value});
+  sec.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.matches('input[data-k]')){e.preventDefault();check()}});
+  $('.qchk').onclick=check;$('.qprev').onclick=()=>{i=(i+N-1)%N;draw()};$('.qnext').onclick=()=>{i=(i+1)%N;draw()};
+  $('.qall').onclick=()=>{S=items.map(blank);i=0;draw()};draw()}
+Quiz(document.getElementById('v-quiz'),qs);Quiz(document.getElementById('v-part'),parts);
+
+/* 탭 */
+const tabs=[...document.querySelectorAll('.tabs button')];
+function show(t){tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t==t));['sort','spin','quiz','part'].forEach(v=>document.getElementById('v-'+v).hidden=v!=t);if(t!='spin')sp=0}
+tabs.forEach(b=>b.onclick=()=>{show(b.dataset.t);try{history.replaceState(null,'','#'+b.dataset.t)}catch(e){location.hash=b.dataset.t}});
+const h=location.hash.slice(1);if(['sort','spin','quiz','part'].includes(h))show(h);
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['sort','spin','quiz','part'].includes(h))show(h)});
+addEventListener('keydown',e=>{if(e.target.matches&&e.target.matches('input'))return;const v=['quiz','part'].map(t=>document.getElementById('v-'+t)).find(x=>!x.hidden);if(!v)return;if(e.key=='ArrowRight')v.querySelector('.qnext').click();if(e.key=='ArrowLeft')v.querySelector('.qprev').click()});
+}
+</script>
+</body>
+</html>
