@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>기초학력 진단평가 모의고사 1회</title>
+<style>
+:root{--ink:#1d2a2a;--soft:#5b6b6a;--line:#d5dcd8;--desk:#e9eeea;--paper:#fff;--pine:#14574c;--pine-d:#0e4038;--tint:#dcebe5;--olive:#8d8a2f;--warn:#a33b1f}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif;color:var(--ink);background:var(--desk);word-break:keep-all;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--olive);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+[hidden]{display:none!important}
+.btn{min-height:52px;padding:0 24px;border-radius:10px;font-weight:700;font-size:18px;border:2px solid var(--pine);color:var(--pine);background:var(--paper);white-space:nowrap}
+.btn.main{background:var(--pine);color:#fff}
+.btn.main:active{background:var(--pine-d)}
+/* home */
+#home,#done,#gate{min-height:100%;padding:40px 24px;display:flex;justify-content:center}
+.sheet{width:100%;max-width:760px}
+h1{font-size:32px;line-height:1.3;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--soft);font-size:17px;margin:0 0 28px}
+.who{display:grid;grid-template-columns:1fr 1fr 2fr;gap:12px;margin-bottom:28px}
+.who label{font-size:16px;font-weight:700}
+.who input{display:block;width:100%;height:54px;margin-top:6px;border:2px solid var(--line);border-radius:10px;padding:0 14px;font-size:20px;background:var(--paper);user-select:text}
+.subj{list-style:none;margin:0;padding:0;background:var(--paper);border-radius:14px;overflow:hidden}
+.subj li+li{border-top:1px solid var(--line)}
+.subj button{width:100%;min-height:76px;padding:10px 22px;display:flex;align-items:center;gap:16px;text-align:left}
+.subj button:active{background:var(--tint)}
+.subj b{font-size:23px;flex:1}
+.subj span{font-size:17px;color:var(--soft);text-align:right}
+.subj .on{color:var(--pine);font-weight:700}
+.msg{color:var(--warn);font-weight:700;min-height:26px;margin:10px 0 0;font-size:17px}
+.reset{margin-top:14px;min-height:48px;padding:0 4px;color:var(--soft);text-decoration:underline;font-size:16px}
+#gf{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#gf input{width:200px;height:54px;border:2px solid var(--line);border-radius:10px;padding:0 14px;font-size:22px;background:var(--paper)}
+/* exam */
+#exam{height:100vh;height:100dvh;display:grid;grid-template:auto 1fr auto/1fr 268px;grid-template-areas:"top top" "stage nav" "ans nav";user-select:none;-webkit-user-select:none}
+.top{grid-area:top;display:flex;align-items:center;gap:14px;padding:8px 16px;background:var(--pine);color:#fff}
+.top b{font-size:20px}
+.top .t{margin-left:auto;font-variant-numeric:tabular-nums;font-size:17px}
+.top button{min-height:44px;padding:0 14px;border-radius:8px;border:1.5px solid #ffffff80;font-size:16px;font-weight:700;white-space:nowrap}
+#openNav{display:none}
+.stage{grid-area:stage;overflow:hidden;display:flex;gap:12px;padding:12px;min-height:0;min-width:0}
+.pane{flex:1;min-width:0;overflow:auto;background:var(--paper);border-radius:12px;padding:18px;-webkit-overflow-scrolling:touch}
+.more{position:sticky;bottom:0;left:50%;width:max-content;margin:-40px auto 0;transform:translateY(8px);background:var(--ink);color:#fff;border-radius:20px;padding:8px 18px;font-size:16px;font-weight:700;pointer-events:none}
+.pane img{display:block;width:100%;height:auto;max-width:760px;margin:0 auto}
+.listen{max-width:760px;margin:0 auto 16px;display:flex;align-items:center;gap:16px;background:var(--tint);border-radius:10px;padding:12px 16px}
+.listen p{margin:0;font-size:17px;flex:1}
+.bar{height:8px;border-radius:4px;background:#fff;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--pine)}
+.ans{grid-area:ans;display:flex;align-items:center;gap:12px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line)}
+.opts{flex:1;display:flex;justify-content:center;gap:12px}
+.opts button{width:64px;height:64px;border-radius:50%;border:2.5px solid var(--ink);font-size:27px;font-weight:700;background:var(--paper);flex:none}
+.opts button[aria-checked=true]{background:var(--ink);color:#fff}
+.nav{grid-area:nav;background:var(--paper);border-left:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:12px;overflow:auto}
+.nav h2{font-size:17px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.grid button{height:50px;border-radius:8px;border:1.5px solid var(--line);font-size:16px;font-weight:700;line-height:1.15;padding:0;color:var(--soft)}
+.grid button small{display:block;font-size:14px;font-weight:700;height:16px}
+.grid .a{background:var(--tint);border-color:var(--tint);color:var(--pine-d)}
+.grid .c{border:3px solid var(--ink);color:var(--ink)}
+.nav .btn{width:100%;margin-top:auto;flex:none}
+#shade{display:none}
+@media (max-width:1279px){
+ #exam{grid-template:auto 1fr auto/1fr;grid-template-areas:"top" "stage" "ans"}
+ #openNav{display:block}
+ .nav{position:fixed;right:0;top:0;bottom:0;width:300px;z-index:5;visibility:hidden;transform:translateX(100%);transition:transform .18s,visibility .18s}
+ .navOpen .nav{visibility:visible;transform:none}
+ .navOpen #shade{display:block;position:fixed;inset:0;background:#0006;z-index:4}
+}
+@media (orientation:portrait){.stage.two{flex-direction:column}.stage.two .pane:first-child{flex:1.25}}
+@media (max-width:640px){.ans{flex-wrap:wrap;justify-content:space-between}.opts{order:-1;flex:0 0 100%;gap:8px}.opts button{width:54px;height:54px;font-size:23px}.who{grid-template-columns:1fr 1fr}.who label:last-child{grid-column:1/-1}.top b{font-size:17px}.top{gap:8px;padding:8px 10px}.pane{padding:12px}.stage{padding:8px;gap:8px}.listen{flex-wrap:wrap}}
+@media (max-height:700px) and (min-width:641px){.opts button{width:54px;height:54px;font-size:23px}.grid button{height:44px}}
+@media (prefers-reduced-motion:reduce){.nav{transition:none}}
+/* done */
+.score{background:var(--paper);border-radius:14px;padding:34px 24px;text-align:center;margin:20px 0}
+.score strong{display:block;font-size:84px;line-height:1.1;color:var(--pine);font-variant-numeric:tabular-nums}
+.score strong small{font-size:36px}
+.score p{margin:8px 0 0;font-size:20px;color:var(--soft)}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row .btn{flex:1}
+#saveMsg{font-size:17px;margin:14px 0;min-height:26px}
+#shot{width:100%;border:1px solid var(--line);border-radius:10px;-webkit-touch-callout:default}
+dialog{border:0;border-radius:16px;padding:26px;width:min(460px,calc(100vw - 32px));color:var(--ink)}
+dialog::backdrop{background:#0007}
+dialog h2{margin:0 0 10px;font-size:23px}
+dialog p{margin:0 0 20px;font-size:18px;line-height:1.55;white-space:pre-line}
+</style>
+</head>
+<body>
+<main id="gate" hidden><div class="sheet">
+ <h1>모의고사 1회</h1><p class="sub">선생님이 알려 준 비밀번호를 쓰세요.</p>
+ <form id="gf"><label for="gp"><b>비밀번호</b></label><input id="gp" inputmode="numeric" autocomplete="off" maxlength="20"><button class="btn main" id="gb">들어가기</button></form>
+ <p class="msg" id="gm" role="alert"></p>
+</div></main>
+<main id="home" hidden><div class="sheet">
+ <h1>기초학력 진단평가 모의고사 1회</h1>
+ <p class="sub">중1 · 과목마다 30문항. 정보를 쓰고 과목을 고르세요.</p>
+ <div class="who">
+  <label>반<input id="wBan" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+  <label>번호<input id="wNo" inputmode="numeric" maxlength="3" autocomplete="off"></label>
+  <label>이름<input id="wName" maxlength="12" autocomplete="off"></label>
+ </div>
+ <ul class="subj" id="subj"></ul>
+ <p class="msg" id="homeMsg" role="alert"></p>
+ <button class="reset" id="reset">다른 학생이 시작하기 (이 기기의 답 지우기)</button>
+</div></main>
+
+<main id="exam" hidden>
+ <header class="top"><button id="toHome">과목 목록</button><b id="ttl"></b><span class="t" id="clock"></span><button id="openNav"></button></header>
+ <section class="stage" id="stage"></section>
+ <div class="ans"><button class="btn" id="prev">이전</button><div class="opts" id="opts" role="radiogroup" aria-label="답 고르기"></div><button class="btn main" id="next">다음</button></div>
+ <div id="shade"></div>
+ <nav class="nav" aria-label="문제 번호판"><h2 id="left"></h2><div class="grid" id="grid"></div><button class="btn main" id="submit">제출하기</button></nav>
+</main>
+
+<main id="done" hidden><div class="sheet">
+ <h1 id="dTtl"></h1><p class="sub" id="dSub"></p>
+ <div class="score"><strong id="dScore"></strong><p id="dCnt"></p></div>
+ <div class="row"><button class="btn main" id="save">결과표 저장</button><button class="btn" id="dHome">과목 목록</button></div>
+ <p id="saveMsg" role="status">결과표를 저장해서 선생님께 내세요.</p>
+ <img id="shot" alt="저장할 결과표" hidden>
+</div></main>
+
+<dialog id="dlg"><h2 id="dlgT"></h2><p id="dlgP"></p><div class="row"><button class="btn" id="dlgN"></button><button class="btn main" id="dlgY"></button></div></dialog>
+
+<script>
+// ── 선생님 설정 ──────────────────────────────
+const LISTEN_ONCE = true;    // 영어 듣기를 한 번만 재생 (false: 여러 번 가능)
+const SHOW_MARKS  = true;    // 결과표 이미지에 문항별 O·X와 틀린 평가 요소 표시 (false: 점수만)
+// ─────────────────────────────────────────
+let DATA=null,CK=null;
+const SALT='WGfg0nxvevQlKKL9Bu2h2A==',ITER=600000;
+const u8=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+async function load(path){const r=await fetch(path);if(!r.ok)throw Error(r.status);const b=new Uint8Array(await r.arrayBuffer());return crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12)},CK,b.subarray(12))}
+const files=new Map();   // 풀어 둔 문제와 음원
+function file(path,type){if(!files.has(path)){const p=load(path).then(b=>URL.createObjectURL(new Blob([b],{type})));p.catch(()=>files.delete(path));files.set(path,p)}return files.get(path)}
+const img=n=>file('img/'+n+'.bin','image/webp'),snd=n=>file('audio/'+pad(n)+'.bin','audio/mpeg');
+const NAMES={kor:'국어',soc:'사회',mat:'수학',sci:'과학',eng:'영어'},ORDER=['kor','soc','mat','sci','eng'];
+const N=30,CIR='①②③④⑤',LAST_LISTEN=17,KEY='diag2027_1';
+const $=id=>document.getElementById(id);
+const keyOf=s=>atob(DATA.k[s]).split('').map(Number);
+let st={who:{},sub:{}};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.who&&o.sub)st=o}catch(e){}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+let S=null,cur=1,audio=null,playing=false,last=0;
+const pad=n=>String(n).padStart(2,'0'),mmss=s=>Math.floor(s/60)+':'+pad(Math.floor(s%60));
+const show=id=>{for(const x of['gate','home','exam','done'])$(x).hidden=x!==id;scrollTo(0,0)};
+
+function ask(t,p,y,n){return new Promise(r=>{$('dlgT').textContent=t;$('dlgP').textContent=p;$('dlgY').textContent=y;$('dlgN').textContent=n;const d=$('dlg');let v=false;$('dlgY').onclick=()=>{v=true;d.close()};$('dlgN').onclick=()=>d.close();d.onclose=()=>r(v);d.showModal()})}
+
+/* 첫 화면 */
+function home(){
+ S=null;show('home');$('homeMsg').textContent='';
+ $('wBan').value=st.who.ban||'';$('wNo').value=st.who.no||'';$('wName').value=st.who.name||'';
+ $('subj').innerHTML='';
+ for(const s of ORDER){const r=st.sub[s],li=document.createElement('li'),b=document.createElement('button'),n=document.createElement('b'),i=document.createElement('span');
+  n.textContent=NAMES[s];
+  if(r&&r.res){i.textContent=r.res.pt+'점 · 결과표 보기';i.className='on'}
+  else if(r&&(r.sec>0||Object.keys(r.a).length)){i.textContent=Object.keys(r.a).length+' / 30 푸는 중';i.className='on'}
+  else i.textContent=s==='eng'?'30문항 · 1~17번 듣기':'30문항';
+  b.append(n,i);b.onclick=()=>open_(s);li.append(b);$('subj').append(li)}
+}
+for(const[id,k]of[['wBan','ban'],['wNo','no'],['wName','name']])$(id).oninput=e=>{st.who[k]=e.target.value.trim();keep()};
+function open_(s){
+ const w=st.who;
+ if(!w.ban||!w.no||!w.name){$('homeMsg').textContent='반, 번호, 이름을 모두 써 주세요.';$(!w.ban?'wBan':!w.no?'wNo':'wName').focus();return}
+ let r=st.sub[s];
+ if(r&&r.res){S=s;done();return}
+ if(!r)r=st.sub[s]={a:{},h:{},sec:0,cur:1};
+ S=s;cur=r.cur||1;last=Date.now();$('ttl').textContent=NAMES[s];show('exam');draw();tick()
+}
+$('reset').onclick=async()=>{if(await ask('이 기기의 답을 지울까요?','이름, 고른 답, 점수가 모두 지워지고 되돌릴 수 없어요. 결과표를 먼저 저장했는지 확인하세요.','지우기','취소')){st={who:{},sub:{},log:st.log};keep();home()}};
+
+/* 시험 화면 */
+const passage=n=>(DATA.sets[S]||[]).find(x=>n>=x[0]&&n<=x[1]);
+function pic(name,alt){const i=new Image(),z=DATA.size[name];i.width=z[0];i.height=z[1];i.alt=alt;i.draggable=false;i.dataset.n=name;
+ const bad=()=>{const b=document.createElement('button');b.className='btn';b.textContent='문제를 불러오지 못했어요. 다시 불러오기';b.onclick=()=>b.replaceWith(pic(name,alt));i.replaceWith(b)};i.onerror=bad;img(name).then(u=>i.src=u).catch(bad);return i}
+function hint(p){if(p.dataset.h)return;p.dataset.h=1;const m=document.createElement('div');m.className='more';m.textContent='↓ 아래에 더 있어요';m.setAttribute('aria-hidden','true');p.append(m);
+ const f=()=>{m.hidden=p.scrollHeight-p.clientHeight-p.scrollTop<40};p.addEventListener('scroll',f,{passive:true});new ResizeObserver(f).observe(p);p.querySelectorAll('img').forEach(i=>i.addEventListener('load',f));f()}
+let shown='';
+function draw(){
+ const r=st.sub[S];r.cur=cur;keep();
+ const g=$('stage'),ps=passage(cur),key=S+(ps?ps[2]:'');
+ const q=document.createElement('div');q.className='pane';q.tabIndex=0;
+ if(S==='eng'&&cur<=LAST_LISTEN)q.append(listen());
+ q.append(pic(S+pad(cur),NAMES[S]+' '+cur+'번 문제'));
+ if(ps&&shown===key&&g.children.length===2)g.lastChild.replaceWith(q);   // 같은 지문이면 읽던 위치 유지
+ else{g.innerHTML='';if(ps){const p=document.createElement('div');p.className='pane';p.tabIndex=0;p.append(pic(ps[2],ps[0]+'~'+ps[1]+'번 지문'));g.append(p)}g.append(q)}
+ g.querySelectorAll('.pane').forEach(hint);
+ shown=key;g.classList.toggle('two',!!ps);
+ marks();
+ if(cur<N){const quiet=p=>p.catch(()=>{});quiet(img(S+pad(cur+1)));if(S==='eng'&&cur<LAST_LISTEN)quiet(snd(cur+1));const np=passage(cur+1);if(np&&np!==ps)quiet(img(np[2]))}
+}
+function marks(){
+ const r=st.sub[S],o=$('opts'),g=$('grid');
+ if(!o.children.length)for(let i=1;i<=5;i++){const b=document.createElement('button');b.textContent=i;b.setAttribute('role','radio');b.setAttribute('aria-label',i+'번');b.onclick=()=>{const a=st.sub[S].a;if(a[cur]===i)delete a[cur];else a[cur]=i;keep();marks()};o.append(b)}
+ if(!g.children.length)for(let i=1;i<=N;i++){const b=document.createElement('button');b.onclick=()=>go(i);g.append(b)}
+ [...o.children].forEach((b,i)=>b.setAttribute('aria-checked',r.a[cur]===i+1));
+ [...g.children].forEach((b,i)=>{const a=r.a[i+1];b.innerHTML=(i+1)+'<small>'+(a?CIR[a-1]:'')+'</small>';b.className=(a?'a':'')+(i+1===cur?' c':'');b.setAttribute('aria-label',(i+1)+'번 '+(a?a+' 고름':'안 품'));b.disabled=playing});
+ const c=N-Object.keys(r.a).length;
+ $('left').textContent=c?'안 푼 문제 '+c+'개':'모두 풀었어요';$('openNav').textContent=cur+' / 30 번호판';
+ $('prev').disabled=playing||cur===1;$('next').disabled=playing;$('next').textContent=cur===N?'제출':'다음';$('submit').disabled=$('toHome').disabled=playing;
+}
+function go(n){if(playing)return;stop();cur=n;$('exam').classList.remove('navOpen');draw()}
+$('prev').onclick=()=>cur>1&&go(cur-1);
+$('next').onclick=()=>cur<N?go(cur+1):submit();
+$('openNav').onclick=()=>$('exam').classList.add('navOpen');
+$('shade').onclick=()=>$('exam').classList.remove('navOpen');
+$('toHome').onclick=()=>{count();stop();home()};
+$('submit').onclick=submit;
+function count(){if(S&&st.sub[S]&&!st.sub[S].res&&!$('exam').hidden){const n=Date.now();if(!document.hidden)st.sub[S].sec+=Math.min(5,(n-last)/1000);last=n;keep()}}
+function tick(){if(!S||$('exam').hidden)return;$('clock').textContent='푼 시간 '+mmss(st.sub[S].sec)}
+setInterval(()=>{count();tick()},1000);
+
+/* 듣기 */
+function listen(){
+ const n=cur,r=st.sub.eng,d=document.createElement('div');d.className='listen';
+ const p=document.createElement('p'),bar=document.createElement('div'),f=document.createElement('i'),b=document.createElement('button');
+ bar.className='bar';bar.append(f);b.className='btn main';b.textContent='듣기';
+ const t=document.createElement('span');p.append(t,bar);d.append(b,p);
+ const used=()=>LISTEN_ONCE&&r.h[n];
+ const idle=()=>{b.disabled=!!used();b.textContent=used()?'들었어요':'듣기';t.textContent=used()?'듣기가 끝났어요. 답을 고르세요.':LISTEN_ONCE?'한 번만 들을 수 있어요. 준비되면 누르세요.':'눌러서 들으세요.'};
+ let src='';
+ const ready=()=>{b.disabled=true;b.textContent='준비 중';t.textContent='소리를 준비하고 있어요.';snd(n).then(u=>{src=u;idle()}).catch(()=>{b.disabled=false;b.textContent='다시 준비';t.textContent='소리를 불러오지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'})};
+ if(used())idle();else ready();
+ b.onclick=()=>{
+  if(playing)return;if(!src){ready();return}
+  audio=new Audio(src);playing=true;b.disabled=true;b.textContent='듣는 중';t.textContent='듣는 동안에는 다른 문제로 갈 수 없어요.';marks();
+  const fail=()=>{if(!playing)return;stop();idle();t.textContent='소리를 재생하지 못했어요. 다시 눌러 주세요. (횟수에 넣지 않아요)';marks()};
+  audio.ontimeupdate=()=>{if(audio&&audio.duration)f.style.width=100*audio.currentTime/audio.duration+'%'};
+  audio.onended=()=>{r.h[n]=1;keep();stop();f.style.width='100%';idle();marks()};
+  audio.onpause=()=>{if(audio&&!audio.ended&&playing){b.disabled=false;b.textContent='이어 듣기';t.textContent='듣기가 멈췄어요.'}};
+  audio.onplaying=()=>{b.disabled=true;b.textContent='듣는 중';t.textContent='듣는 동안에는 다른 문제로 갈 수 없어요.'};
+  audio.onerror=fail;audio.play().catch(fail)
+ };
+ b.addEventListener('click',()=>{if(playing&&audio&&audio.paused&&audio.currentTime>0)audio.play().catch(()=>{})});
+ return d}
+function stop(){playing=false;if(audio){audio.onpause=audio.onerror=audio.onended=null;audio.pause();audio=null}}
+
+/* 제출과 결과 */
+const tag=w=>{let h=7;for(const c of S+'|'+w.ban+'|'+w.no+'|'+w.name)h=(h*31+c.codePointAt(0))>>>0;return h.toString(36)};  // 응시 횟수용, 이름은 남기지 않음
+async function submit(){
+ if(playing)return;const r=st.sub[S],m=[];for(let i=1;i<=N;i++)if(!r.a[i])m.push(i);
+ $('exam').classList.remove('navOpen');
+ if(!await ask(NAMES[S]+' 시험을 제출할까요?',m.length?'안 푼 문제가 '+m.length+'개 있어요.\n'+m.join(', ')+'번':'30문제를 모두 풀었어요. 제출하면 답을 바꿀 수 없어요.','제출하기',m.length?'더 풀기':'취소'))return;
+ count();const k=keyOf(S),x=k.map((v,i)=>r.a[i+1]===v?1:0),c=x.reduce((a,b)=>a+b,0);
+ const w={...st.who},id=tag(w);st.log=st.log||{};st.log[id]=(st.log[id]||0)+1;r.res={who:w,tries:st.log[id],x,c,pt:Math.round(c/N*100),at:Date.now()};keep();done()
+}
+function done(){
+ const r=st.sub[S],w=r.res.who;show('done');$('shot').hidden=true;$('saveMsg').textContent='결과표를 저장해서 선생님께 내세요.';
+ $('dTtl').textContent=NAMES[S]+' 결과';$('dSub').textContent=w.ban+'반 '+w.no+'번 '+w.name;
+ $('dScore').innerHTML=r.res.pt+'<small>점</small>';$('dCnt').textContent='30문제 가운데 '+r.res.c+'문제를 맞혔어요'
+}
+$('dHome').onclick=home;
+function card(){
+ const r=st.sub[S],w=r.res.who,x=r.res.x,wrong=x.map((v,i)=>v?0:i+1).filter(Boolean),el=DATA.el[S],W=1200;
+ const two=Math.ceil(wrong.length/2),H=SHOW_MARKS?800+(wrong.length?90+two*46:70):470;
+ const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),F=getComputedStyle(document.body).fontFamily;
+ const T=(s,X,Y,z,col,b,al,max)=>{g.font=(b?'700 ':'400 ')+z+'px '+F;g.fillStyle=col;g.textAlign=al||'left';if(max)while(g.measureText(s).width>max&&z>14){z--;g.font=(b?'700 ':'400 ')+z+'px '+F}g.fillText(s,X,Y)};
+ g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#14574c';g.fillRect(0,0,W,110);
+ T('기초학력 진단평가 모의고사 1회 · '+NAMES[S],50,71,38,'#fff',1);
+ T(w.ban+'반 '+w.no+'번',50,190,34,'#5b6b6a',0);T(w.name,50,260,58,'#1d2a2a',1,'left',620);
+ T(r.res.pt+'점',W-50,236,110,'#14574c',1,'right');T('맞힌 문항 '+r.res.c+' / 30',W-50,292,30,'#5b6b6a',0,'right');
+ const d=new Date(r.res.at),sec=Math.round(r.sec);
+ g.fillStyle='#d5dcd8';g.fillRect(50,325,W-100,2);
+ T('제출  '+d.getFullYear()+'. '+(d.getMonth()+1)+'. '+d.getDate()+'. '+pad(d.getHours())+':'+pad(d.getMinutes()),50,378,28,'#1d2a2a');
+ T('푼 시간  '+Math.floor(sec/60)+'분 '+sec%60+'초',W/2,378,28,'#1d2a2a',0,'center');T('응시 '+r.res.tries+'번째',W-50,378,28,'#1d2a2a',0,'right');
+ if(!SHOW_MARKS)return c;
+ const cw=110,ch=112,y0=420;
+ for(let i=0;i<30;i++){const X=50+(i%10)*cw,Y=y0+Math.floor(i/10)*ch;g.fillStyle=x[i]?'#eef4f1':'#fbe9e3';g.fillRect(X+3,Y+3,cw-6,ch-6);
+  T(i+1,X+cw/2,Y+36,24,'#5b6b6a',0,'center');g.lineWidth=6;
+  if(x[i]){g.strokeStyle='#14574c';g.beginPath();g.arc(X+cw/2,Y+72,19,0,7);g.stroke()}
+  else{g.strokeStyle='#a33b1f';g.beginPath();g.moveTo(X+cw/2-17,Y+55);g.lineTo(X+cw/2+17,Y+89);g.moveTo(X+cw/2+17,Y+55);g.lineTo(X+cw/2-17,Y+89);g.stroke()}}
+ let y=y0+3*ch+54;
+ if(!wrong.length){T('틀린 문항이 없습니다.',50,y,30,'#1d2a2a',1);return c}
+ T('틀린 문항의 평가 요소',50,y,30,'#1d2a2a',1);y+=50;
+ wrong.forEach((n,i)=>{const X=i<two?50:W/2+15,Y=y+(i%two)*46;T(n+'번',X,Y,24,'#a33b1f',1);T(el[n-1],X+68,Y,24,'#1d2a2a',0,'left',W/2-150)});
+ return c}
+$('save').onclick=async()=>{
+ const c=card(),w=st.sub[S].res.who,name=(NAMES[S]+'_'+w.ban+'반_'+w.no+'번_'+w.name).replace(/[^\w가-힣ㄱ-ㅎㅏ-ㅣ-]/g,'')+'.png';
+ const blob=await new Promise(r=>c.toBlob(r,'image/png')),file=new File([blob],name,{type:'image/png'}),url=URL.createObjectURL(blob);
+ $('shot').src=url;$('shot').hidden=false;
+ const ios=/iPad|iPhone/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ if(ios&&navigator.canShare&&navigator.canShare({files:[file]})){
+  try{await navigator.share({files:[file]});$('saveMsg').textContent='저장이 안 됐으면 아래 결과표를 길게 눌러 저장하세요.'}
+  catch(e){$('saveMsg').textContent='아래 결과표를 길게 눌러 저장하거나 화면을 캡처하세요.'}
+ }else{const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();$('saveMsg').textContent='결과표를 저장했어요. 안 보이면 아래 결과표를 길게 눌러 저장하세요.'}
+};
+/* 비밀번호 */
+async function enter(raw){CK=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);DATA=JSON.parse(new TextDecoder().decode(await load('data.bin')));home()}
+const KK=KEY+'_k';
+$('gf').onsubmit=async e=>{e.preventDefault();const v=$('gp').value.trim();if(!v)return;
+ $('gb').disabled=true;$('gm').textContent='확인하고 있어요.';
+ try{const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(v),'PBKDF2',false,['deriveBits']);
+  const raw=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:u8(SALT),iterations:ITER},m,256);
+  await enter(raw);$('gp').value='';$('gm').textContent='';try{localStorage.setItem(KK,btoa(String.fromCharCode(...new Uint8Array(raw))))}catch(e){}
+ }catch(e){$('gm').textContent=e.name==='OperationError'?'비밀번호가 맞지 않아요. 다시 써 주세요.':'불러오지 못했어요. 인터넷을 확인하고 다시 해 주세요.'}
+ $('gb').disabled=false};
+(async()=>{let k=null;try{k=localStorage.getItem(KK)}catch(e){}
+ if(k){try{await enter(u8(k));return}catch(e){}}
+ show('gate')})();
+</script>
+</body>
+</html>
