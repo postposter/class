@@ -83,6 +83,13 @@ h1{font-size:32px;line-height:1.3;margin:0 0 6px;text-wrap:balance}
 .score p{margin:8px 0 0;font-size:20px;color:var(--soft)}
 .row{display:flex;gap:12px;flex-wrap:wrap}
 .row .btn{flex:1}
+#study{margin-top:20px}
+#study h2{font-size:22px;margin:0 0 10px}
+#study table{width:100%;border-collapse:collapse;background:var(--paper);font-size:19px;line-height:1.45}
+#study th,#study td{border:1px solid var(--line);padding:10px 12px;text-align:left}
+#study th{background:var(--tint);font-size:17px;white-space:nowrap}
+#study td:first-child{font-weight:700;color:var(--warn)}
+#study td:nth-child(2){white-space:nowrap}
 #revRow{margin-top:12px}
 .rev .opts{font-size:18px;font-weight:700;text-align:center}
 #saveMsg{font-size:17px;margin:14px 0;min-height:26px}
@@ -127,6 +134,7 @@ dialog p{margin:0 0 20px;font-size:18px;line-height:1.55;white-space:pre-line}
  <div class="row" id="revRow"><button class="btn" id="review"></button></div>
  <p id="saveMsg" role="status">결과표를 저장해서 선생님께 내세요.</p>
  <img id="shot" alt="저장할 결과표" hidden>
+ <section id="study" hidden><h2>학습지에 옮겨 쓰기</h2><table><thead><tr><th>번호</th><th>언제 배웠나</th><th>공부할 내용</th></tr></thead><tbody id="stBody"></tbody></table></section>
 </div></main>
 
 <dialog id="dlg"><h2 id="dlgT"></h2><p id="dlgP"></p><div class="row"><button class="btn" id="dlgN"></button><button class="btn main" id="dlgY"></button></div></dialog>
@@ -256,6 +264,13 @@ async function submit(){
  count();const k=keyOf(S),x=k.map((v,i)=>r.a[i+1]===v?1:0),c=x.reduce((a,b)=>a+b,0);
  const w={...st.who},id=tag(w);st.log=st.log||{};st.log[id]=(st.log[id]||0)+1;r.res={who:w,tries:st.log[id],x,c,pt:Math.round(c/N*100),at:Date.now()};keep();done()
 }
+// 과목별 문항의 [언제 배웠나, 공부할 내용]
+const STUDY={"kor":[["6-1 1단원","인물이 추구하는 가치 파악하기"],["6-1 1단원","인물이 추구하는 가치 파악하기"],["6-1 1단원","인물이 추구하는 가치 파악하기"],["6-1 2단원","글을 바르게 고쳐 쓰는 방법"],["6-1 2단원","글을 바르게 고쳐 쓰는 방법"],["6-1 3단원","주장에 알맞은 근거인지 판단하는 방법"],["6-1 3단원","주장에 알맞은 근거인지 판단하는 방법"],["6-1 3단원","주장에 알맞은 근거인지 판단하는 방법"],["6-1 3단원","토론 주제로 알맞은 조건"],["6-1 4단원","견학 기록문 쓰기와 관용 표현"],["6-1 4단원","견학 기록문 쓰기와 관용 표현"],["6-1 5단원","인용할 때 주의할 점"],["6-1 5단원","주장하는 글을 쓰는 과정"],["6-1 6단원","내용이 타당한지 판단하며 읽기"],["6-1 6단원","내용이 타당한지 판단하며 읽기"],["6-2 1단원","작가의 의도를 짐작하며 시 감상하기"],["6-2 1단원","작가의 의도를 짐작하며 시 감상하기"],["6-2 1단원","작가의 의도를 짐작하며 시 감상하기"],["6-2 2단원","면담하는 방법과 순서"],["6-2 2단원","면담하는 방법과 순서"],["6-2 3단원","자료를 보고 내용의 타당성 평가하기"],["6-2 3단원","자료를 보고 내용의 타당성 평가하기"],["6-2 4단원","우리말을 지키려는 노력과 방언"],["6-2 4단원","우리말을 지키려는 노력과 방언"],["6-2 4단원","우리말을 바르게 사용하는 태도"],["6-2 5단원","말과 글의 표현 효과"],["6-2 5단원","말과 글을 쓰기에 알맞은 상황"],["6-2 6단원","시의 특성을 생각하며 감상하기"],["6-2 6단원","시의 특성을 생각하며 감상하기"],["6-2 6단원","시의 특성을 생각하며 감상하기"]],"soc":[["6-1 1단원","휴전선의 뜻"],["6-1 1단원","분단 때문에 나타난 현상"],["6-1 1단원","우리나라 민주화의 과정"],["6-1 1단원","산업화로 생긴 문제점"],["6-1 1단원","2000년대 이후 산업의 변화"],["6-1 2단원","평등 선거의 뜻"],["6-1 2단원","선거의 절차"],["6-1 2단원","권력을 나누는 까닭 (국회, 행정부, 법원)"],["6-1 2단원","가짜 뉴스의 문제점"],["6-1 2단원","민주주의에서 미디어의 역할"],["6-1 3단원","지구본과 디지털 영상 지도의 특징"],["6-1 3단원","위도의 뜻"],["6-1 3단원","대양의 뜻과 종류"],["6-1 3단원","북아메리카의 특징"],["6-1 3단원","칠레의 위치와 영토 모양"],["6-2 1단원","지형에 따른 사람들의 생활 모습"],["6-2 1단원","해안 지형과 해안 지역의 생활 모습"],["6-2 1단원","세계 기후의 종류와 분포"],["6-2 1단원","한대 기후와 건조 기후의 특징"],["6-2 1단원","고산 기후의 특징과 생활 모습"],["6-2 2단원","시장경제의 뜻과 특징"],["6-2 2단원","가계와 기업이 하는 일"],["6-2 2단원","근로자의 권리"],["6-2 2단원","기업의 사회적 책임"],["6-2 2단원","경제성장이 생활에 미친 영향"],["6-2 2단원","세계 여러 나라의 무역"],["6-2 3단원","세계 여러 나라의 인구 밀도"],["6-2 3단원","지구촌을 위협하는 문제"],["6-2 3단원","비정부 기구(NGO)가 하는 일"],["6-2 3단원","지속가능한 미래를 위한 노력"]],"mat":[["6-1 1단원","(자연수)÷(자연수)의 몫을 분수로 나타내기"],["6-1 1단원","(분수)÷(자연수) 계산하기"],["6-1 1단원","(대분수)÷(자연수) 계산하기"],["6-1 2단원","각기둥의 면, 모서리, 꼭짓점"],["6-1 2단원","각뿔의 면, 모서리, 꼭짓점"],["6-1 2단원","각기둥의 전개도"],["6-1 3단원","(소수)÷(자연수) 계산하기"],["6-1 3단원","(자연수)÷(자연수)의 몫을 소수로 나타내기"],["6-1 4단원","두 양의 관계를 비로 나타내기"],["6-1 4단원","비율을 백분율로 나타내기"],["6-1 4단원","생활에서 백분율 구하기"],["6-1 5단원","띠그래프 읽기"],["6-1 5단원","띠그래프 해석하기"],["6-1 6단원","정육면체의 겉넓이 구하기"],["6-1 6단원","부피의 단위 (1 m³와 1 cm³)"],["6-1 6단원","직육면체의 부피 구하기"],["6-2 1단원","(대분수)÷(분수) 계산하기"],["6-2 1단원","(자연수)÷(분수) 계산하기"],["6-2 2단원","(소수)÷(소수) 계산하기"],["6-2 2단원","(자연수)÷(소수) 계산하기"],["6-2 3단원","쌓기나무의 개수 구하기"],["6-2 3단원","위, 앞, 옆에서 본 모양 알기"],["6-2 4단원","비례식의 성질 (외항의 곱 = 내항의 곱)"],["6-2 4단원","비례식을 세워 문제 풀기"],["6-2 4단원","비례배분하기"],["6-2 5단원","원주, 지름, 원주율의 관계"],["6-2 5단원","원의 넓이 구하기"],["6-2 6단원","원뿔의 높이와 모선"],["6-2 6단원","구의 뜻"],["6-2 6단원","원기둥, 원뿔, 구 구별하기"]],"sci":[["6-1 1단원","산성, 염기성 용액과 지시약의 색 변화"],["6-1 1단원","산성, 염기성 용액의 성질"],["6-1 1단원","생활에서 쓰는 산성, 염기성 용액"],["6-1 1단원","산성비 피해를 줄이는 방법"],["6-1 2단원","운동하는 물체와 운동하지 않는 물체"],["6-1 2단원","시간에 따른 물체의 위치 변화"],["6-1 2단원","속력 구하고 비교하기"],["6-1 2단원","교통안전 수칙"],["6-1 3단원","식물 세포의 구조"],["6-1 3단원","식물 기관의 종류와 하는 일"],["6-1 3단원","뿌리, 줄기, 잎이 하는 일 비교하기"],["6-1 3단원","줄기에서 물이 이동하는 과정"],["6-1 4단원","하루 동안 별의 움직임"],["6-1 4단원","지구 자전의 방향과 자전축"],["6-1 4단원","낮과 밤이 생기는 까닭"],["6-1 4단원","지구의 공전과 계절별 별자리"],["6-2 1단원","태양 고도를 재는 방법"],["6-2 1단원","태양 고도와 그림자 길이의 관계"],["6-2 1단원","태양 고도와 태양 에너지양의 관계"],["6-2 1단원","계절이 변하는 까닭 (자전축의 기울기)"],["6-2 2단원","연소할 때 나오는 빛과 열의 이용"],["6-2 2단원","연소의 조건"],["6-2 2단원","이산화 탄소가 발생하는 경우"],["6-2 2단원","기후 변화를 줄이는 생활 속 방법"],["6-2 3단원","전구에 불이 켜지는 조건"],["6-2 3단원","전지의 직렬연결"],["6-2 3단원","전자석을 만드는 순서"],["6-2 3단원","에너지 소비 효율 등급"],["6-2 4단원","미래 사회 문제를 해결하는 과학기술"],["6-2 4단원","직업과 과학의 관계"]],"eng":[["영어 듣기","기분을 나타내는 말"],["영어 듣기","과거에 한 일 묻고 답하기 (What did you do?)"],["영어 듣기","장래 희망 말하기 (I want to be ~.)"],["영어 듣기","날짜 묻고 답하기 (When is ~?)"],["영어 듣기","대화하는 사람들의 관계 알기"],["영어 듣기","전화를 건 까닭 알기"],["영어 듣기","위치 묻고 답하기 (Where is ~?)"],["영어 듣기","까닭을 말하는 표현 알기"],["영어 듣기","가격 묻고 답하기 (How much is ~?)"],["영어 듣기","옷차림과 생김새 말하기"],["영어 듣기","조언하기 (You should ~.)"],["영어 듣기","앞으로 할 일 말하기 (I'm going to ~.)"],["영어 듣기","비교하기 (longer than ~)"],["영어 듣기","할 일 나누기 (I'll ~.)"],["영어 듣기","하고 있는 동작 말하기 (-ing)"],["영어 듣기","상황에 알맞게 대답하기"],["영어 듣기","제안하고 대답하기 (Do you want to ~?)"],["영어 읽기·쓰기","위치를 나타내는 말 (in, on, under)"],["영어 읽기·쓰기","비교하는 말 (faster than ~)"],["영어 읽기·쓰기","글을 읽고 빈칸에 알맞은 말 찾기"],["영어 읽기·쓰기","편지글의 형식 알기"],["영어 읽기·쓰기","그래프를 보고 영어 문장 이해하기"],["영어 읽기·쓰기","It이 가리키는 것 찾기"],["영어 읽기·쓰기","인물을 소개하는 글 읽기"],["영어 읽기·쓰기","행사를 알리는 글 읽기"],["영어 읽기·쓰기","글에 알맞은 제목 찾기"],["영어 읽기·쓰기","글의 흐름과 관계없는 문장 찾기"],["영어 읽기·쓰기","이어질 내용 짐작하기"],["영어 읽기·쓰기","글의 순서 알기 (First, Then, Finally)"],["영어 읽기·쓰기","문장을 순서대로 놓기"]]};
+function studyList(wr){
+ const m=new Map();for(const n of wr){const t=STUDY[S][n-1],k=t.join('|');if(!m.has(k))m.set(k,{n:[],t});m.get(k).n.push(n)}
+ const b=$('stBody');b.innerHTML='';for(const{n,t}of m.values()){const tr=document.createElement('tr');for(const x of[n.join(', '),t[0],t[1]]){const td=document.createElement('td');td.textContent=x;tr.append(td)}b.append(tr)}
+ $('study').hidden=!wr.length
+}
 /* 틀린 문제 모아 보기: 문제만 다시 보여 주고, 풀이는 학습지에 쓴다. 정답은 보여 주지 않는다 */
 const wrongOf=r=>r.res.x.map((v,i)=>v?0:i+1).filter(Boolean);
 $('review').onclick=()=>{
@@ -266,14 +281,14 @@ function endReview(){if(!R)return;R=null;shown='';$('opts').innerHTML='';$('exam
 function leave(){if(playing)return;stop();endReview();done()}
 function revMarks(r,o,g){
  const k=R.indexOf(cur),a=r.a[cur];
- o.textContent=cur+'번 · 내가 고른 답 '+(a?CIR[a-1]:'없음')+' · 학습지에 풀어 보세요';
+ o.textContent=cur+'번 · 내가 고른 답 '+(a?CIR[a-1]:'없음')+' · '+STUDY[S][cur-1].join(' · ');
  if(!g.children.length)for(let i=1;i<=N;i++){const b=document.createElement('button');b.onclick=()=>go(i);g.append(b)}
  [...g.children].forEach((b,i)=>{const n=i+1,v=r.a[n];b.hidden=!R.includes(n);b.innerHTML=n+'<small>'+(v?CIR[v-1]:'')+'</small>';b.className=n===cur?'c':'';b.setAttribute('aria-label',n+'번 틀린 문제');b.disabled=playing});
  $('left').textContent='틀린 문제 '+R.length+'개';$('openNav').textContent=(k+1)+' / '+R.length+' 번호판';
  $('prev').disabled=playing||k===0;$('next').disabled=playing;$('next').textContent=k===R.length-1?'끝':'다음';$('submit').disabled=$('toHome').disabled=playing;
 }
 function done(){
- const r=st.sub[S],w=r.res.who,wr=wrongOf(r).length;show('done');$('revRow').hidden=!wr;$('review').textContent='틀린 문제 '+wr+'개 모아 보기';$('shot').hidden=true;$('saveMsg').textContent='결과표를 저장해서 선생님께 내세요.';
+ const r=st.sub[S],w=r.res.who,wr=wrongOf(r).length;show('done');$('revRow').hidden=!wr;studyList(wrongOf(r));$('review').textContent='틀린 문제 '+wr+'개 모아 보기';$('shot').hidden=true;$('saveMsg').textContent='결과표를 저장해서 선생님께 내세요.';
  $('dTtl').textContent=NAMES[S]+' 결과';$('dSub').textContent=w.ban+'반 '+w.no+'번 '+w.name;
  $('dScore').innerHTML=r.res.pt+'<small>점</small>';$('dCnt').textContent='30문제 가운데 '+r.res.c+'문제를 맞혔어요'
 }
